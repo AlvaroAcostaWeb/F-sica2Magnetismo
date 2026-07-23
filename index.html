@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz de Magnetismo - Álvaro</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #7c3aed);
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 30px;
+    }
+
+    h1 {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: #dbeafe;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.13);
+      border-radius: 25px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      border: 2px solid rgba(255,255,255,0.25);
+    }
+
+    .question-number {
+      font-size: 22px;
+      color: #fde68a;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    button.option {
+      font-size: 22px;
+      padding: 18px;
+      border-radius: 18px;
+      border: none;
+      cursor: pointer;
+      background: #f8fafc;
+      color: #0f172a;
+      transition: 0.2s;
+      font-weight: bold;
+    }
+
+    button.option:hover {
+      transform: scale(1.04);
+      background: #bfdbfe;
+    }
+
+    button.correct {
+      background: #22c55e !important;
+      color: white;
+    }
+
+    button.incorrect {
+      background: #ef4444 !important;
+      color: white;
+    }
+
+    .timer {
+      font-size: 28px;
+      margin: 15px;
+      color: #facc15;
+      font-weight: bold;
+    }
+
+    .result {
+      font-size: 30px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .answer {
+      font-size: 24px;
+      background: rgba(0,0,0,0.35);
+      padding: 15px;
+      border-radius: 15px;
+      margin-top: 15px;
+    }
+
+    .explanation {
+      font-size: 19px;
+      color: #e0f2fe;
+      margin-top: 10px;
+    }
+
+    .controls {
+      margin-top: 25px;
+    }
+
+    .main-button {
+      font-size: 24px;
+      padding: 15px 35px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      background: #facc15;
+      color: #111827;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .main-button:hover {
+      transform: scale(1.05);
+      background: #fde047;
+    }
+
+    .score {
+      font-size: 24px;
+      margin: 15px;
+      color: #bbf7d0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .emoji-big {
+      font-size: 60px;
+      margin: 10px;
+    }
+
+    .final-title {
+      font-size: 42px;
+      color: #facc15;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #facc15);
+      transition: width 0.3s;
+    }
+
+    @media (max-width: 700px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      .question {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🧲 Quiz de Magnetismo 🚀</h1>
+    <div class="subtitle">Para Álvaro - Física 2º año</div>
+
+    <div class="card" id="startScreen">
+      <div class="emoji-big">⚡🧲🧠</div>
+      <h2>¿Listo para jugar?</h2>
+      <p style="font-size:22px;">
+        Tenés <b>10 segundos</b> para responder cada pregunta.<br>
+        Después se muestra la respuesta correcta durante <b>10 segundos</b>.
+      </p>
+      <button class="main-button" onclick="startQuiz()">Comenzar Quiz</button>
+    </div>
+
+    <div class="card hidden" id="quizScreen">
+      <div class="question-number" id="questionNumber"></div>
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="timer" id="timer">⏳ Tiempo: 10</div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="optionsBox"></div>
+      <div class="result" id="resultText"></div>
+      <div class="answer hidden" id="answerText"></div>
+      <div class="explanation" id="explanationText"></div>
+      <div class="score" id="scoreText"></div>
+    </div>
+
+    <div class="card hidden" id="finalScreen">
+      <div class="emoji-big">🏆</div>
+      <div class="final-title">¡Quiz terminado!</div>
+      <p id="finalScore" style="font-size:30px;"></p>
+      <p id="finalMessage" style="font-size:24px;"></p>
+      <button class="main-button" onclick="restartQuiz()">Jugar otra vez</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "¿Cómo se llama el mineral natural relacionado con el magnetismo?",
+        options: ["Cuarzo", "Magnetita", "Mármol", "Granito"],
+        correct: 1,
+        explanation: "La magnetita es un mineral compuesto por hierro y oxígeno que puede atraer hierro."
+      },
+      {
+        q: "¿De qué región viene el nombre magnetita?",
+        options: ["Roma", "Magnesia", "Egipto", "Atenas"],
+        correct: 1,
+        explanation: "El nombre proviene de Magnesia, una zona donde había abundante magnetita."
+      },
+      {
+        q: "¿Cuál de estos materiales es atraído por un imán?",
+        options: ["Oro", "Plata", "Hierro", "Cobre"],
+        correct: 2,
+        explanation: "El hierro es un material ferromagnético y es atraído por imanes."
+      },
+      {
+        q: "¿Cuál de estos materiales NO suele ser atraído por un imán?",
+        options: ["Hierro", "Acero", "Oro", "Níquel"],
+        correct: 2,
+        explanation: "El oro no es ferromagnético."
+      },
+      {
+        q: "¿Cuál es un material ferromagnético?",
+        options: ["Cobalto", "Cobre", "Plomo", "Estaño"],
+        correct: 0,
+        explanation: "El cobalto, el hierro y el níquel son ferromagnéticos."
+      },
+      {
+        q: "¿Cómo puede magnetizarse una barra de hierro?",
+        options: ["Mojándola", "Frotándola con un imán siempre en el mismo sentido", "Pintándola", "Enfriándola"],
+        correct: 1,
+        explanation: "Una forma simple es frotarla muchas veces con un imán en el mismo sentido."
+      },
+      {
+        q: "¿Cuántos polos tiene un imán?",
+        options: ["Uno", "Dos", "Tres", "Cuatro"],
+        correct: 1,
+        explanation: "Todo imán tiene dos polos: norte y sur."
+      },
+      {
+        q: "¿Cómo se llaman los polos de un imán?",
+        options: ["Este y Oeste", "Positivo y Negativo", "Norte y Sur", "Arriba y Abajo"],
+        correct: 2,
+        explanation: "Los polos magnéticos son Norte y Sur."
+      },
+      {
+        q: "¿Dónde se concentran más las limaduras de hierro en un imán?",
+        options: ["En los polos", "En el centro solamente", "En ningún lugar", "En la zona neutra"],
+        correct: 0,
+        explanation: "Las limaduras se concentran más cerca de los polos magnéticos."
+      },
+      {
+        q: "¿Qué color suele identificar al polo norte de un imán?",
+        options: ["Verde", "Rojo", "Negro", "Blanco"],
+        correct: 1,
+        explanation: "Generalmente el polo norte se pinta de rojo."
+      },
+      {
+        q: "Si cortamos un imán en dos partes, ¿qué sucede?",
+        options: ["Queda un polo norte separado", "Queda un polo sur separado", "Cada parte tiene polo norte y sur", "Desaparecen los polos"],
+        correct: 2,
+        explanation: "Cada fragmento vuelve a tener dos polos."
+      },
+      {
+        q: "¿Existe actualmente un imán con un solo polo, llamado monopolo magnético?",
+        options: ["Sí", "No", "Solo en la Tierra", "Solo en electroimanes"],
+        correct: 1,
+        explanation: "Según el apunte, no existe el monopolo magnético."
+      },
+      {
+        q: "Dos polos norte se...",
+        options: ["Atraen", "Repelen", "Derriten", "Anulan"],
+        correct: 1,
+        explanation: "Polos iguales se repelen."
+      },
+      {
+        q: "Un polo norte y un polo sur se...",
+        options: ["Repelen", "Atraen", "Rompen", "Desordenan"],
+        correct: 1,
+        explanation: "Polos opuestos se atraen."
+      },
+      {
+        q: "Las fuerzas magnéticas...",
+        options: ["Se ven directamente", "No se ven, pero se notan por sus efectos", "Son siempre eléctricas", "Solo existen en el espacio"],
+        correct: 1,
+        explanation: "No las vemos directamente, pero observamos sus efectos."
+      },
+      {
+        q: "¿Qué partícula se relaciona con el modelo explicativo del magnetismo?",
+        options: ["Electrón", "Neutrón", "Fotón", "Molécula de agua"],
+        correct: 0,
+        explanation: "El movimiento de los electrones se relaciona con el magnetismo."
+      },
+      {
+        q: "¿Qué es un dominio magnético?",
+        options: ["Un grupo de átomos orientados magnéticamente", "Un tipo de pila", "Una brújula", "Un metal líquido"],
+        correct: 0,
+        explanation: "Es un grupo de muchísimos átomos orientados en una dirección."
+      },
+      {
+        q: "En un trozo de hierro sin magnetizar, los dominios están...",
+        options: ["Ordenados", "Desordenados", "Rojos", "Congelados"],
+        correct: 1,
+        explanation: "Al no estar magnetizado, los dominios apuntan en distintas direcciones."
+      },
+      {
+        q: "Cuando un hierro se magnetiza, sus dominios tienden a...",
+        options: ["Ordenarse", "Desaparecer", "Enfriarse", "Partirse"],
+        correct: 0,
+        explanation: "Los dominios se orientan en una dirección común."
+      },
+      {
+        q: "¿Cuáles son los tres materiales ferromagnéticos mencionados?",
+        options: ["Oro, plata y cobre", "Hierro, níquel y cobalto", "Bronce, estaño y plomo", "Aluminio, zinc y cobre"],
+        correct: 1,
+        explanation: "Hierro, níquel y cobalto son ferromagnéticos."
+      },
+      {
+        q: "¿Qué pueden producir los golpes fuertes en un material magnetizado?",
+        options: ["Ordenar más los dominios", "Desordenar los dominios", "Crear monopolos", "Aumentar siempre el magnetismo"],
+        correct: 1,
+        explanation: "Los golpes fuertes pueden desordenar los dominios y disminuir el magnetismo."
+      },
+      {
+        q: "¿Qué científico estudió la pérdida de magnetismo por temperatura?",
+        options: ["Pierre Curie", "Newton", "Einstein", "Galileo"],
+        correct: 0,
+        explanation: "Pierre Curie descubrió este fenómeno en materiales ferromagnéticos."
+      },
+      {
+        q: "Aproximadamente, ¿a qué temperatura pierde el hierro sus propiedades magnéticas?",
+        options: ["100 °C", "350 °C", "700 °C", "2000 °C"],
+        correct: 2,
+        explanation: "El hierro pierde sus propiedades magnéticas cerca de los 700 °C."
+      },
+      {
+        q: "¿Qué es la inducción magnética?",
+        options: ["Cuando un imán hace que un objeto se comporte como imán", "Cuando un metal se evapora", "Cuando una brújula se rompe", "Cuando el campo desaparece"],
+        correct: 0,
+        explanation: "Un imán puede inducir magnetismo en un objeto de hierro."
+      },
+      {
+        q: "El magnetismo que queda un tiempo después de retirar el imán se llama...",
+        options: ["Magnetismo eterno", "Magnetismo remanente", "Magnetismo solar", "Magnetismo neutro"],
+        correct: 1,
+        explanation: "Se llama magnetismo remanente."
+      },
+      {
+        q: "¿Qué es un campo magnético?",
+        options: ["La región donde actúan fuerzas magnéticas", "Una pila", "Una línea pintada", "Un tipo de hierro"],
+        correct: 0,
+        explanation: "Es la región del espacio donde se ejercen acciones magnéticas."
+      },
+      {
+        q: "Las líneas de inducción magnética son...",
+        options: ["Imaginarias", "De plástico", "Siempre visibles", "De agua"],
+        correct: 0,
+        explanation: "Son líneas imaginarias que representan el campo magnético."
+      },
+      {
+        q: "Cuando las líneas de campo están más juntas, el campo es...",
+        options: ["Más débil", "Más intenso", "Inexistente", "Eléctrico"],
+        correct: 1,
+        explanation: "Cuanto más juntas están las líneas, mayor es la intensidad del campo."
+      },
+      {
+        q: "Por fuera del imán, las líneas de campo van...",
+        options: ["Del polo Norte al Sur", "Del Sur al Norte", "Del centro hacia afuera", "En cualquier dirección"],
+        correct: 0,
+        explanation: "Por fuera del imán van del polo Norte al polo Sur."
+      },
+      {
+        q: "¿Qué se usa para visualizar un espectro magnético?",
+        options: ["Limaduras de hierro", "Azúcar", "Agua", "Tiza"],
+        correct: 0,
+        explanation: "Las limaduras de hierro permiten visualizar la forma del campo magnético."
+      },
+      {
+        q: "Las limaduras de hierro son...",
+        options: ["El campo magnético", "Una forma de visualizar el campo", "Un tipo de imán líquido", "Una pila"],
+        correct: 1,
+        explanation: "No son el campo; solo ayudan a visualizarlo."
+      },
+      {
+        q: "Una aguja magnética libre se orienta aproximadamente en dirección...",
+        options: ["Este-Oeste", "Norte-Sur", "Arriba-Abajo", "Cualquier dirección"],
+        correct: 1,
+        explanation: "La aguja magnética tiende a orientarse Norte-Sur."
+      },
+      {
+        q: "¿Para qué sirve una brújula?",
+        options: ["Para medir temperatura", "Para orientarse", "Para cortar imanes", "Para generar electricidad"],
+        correct: 1,
+        explanation: "La brújula sirve para orientarse mediante una aguja magnética."
+      },
+      {
+        q: "La Tierra posee...",
+        options: ["Un campo magnético", "Solo campo eléctrico", "Un único polo magnético", "Ninguna fuerza magnética"],
+        correct: 0,
+        explanation: "Nuestro planeta tiene un campo magnético."
+      },
+      {
+        q: "Cerca del norte geográfico terrestre se comporta como si hubiera...",
+        options: ["Un polo sur magnético", "Un polo norte magnético", "Un imán roto", "Nada magnético"],
+        correct: 0,
+        explanation: "Como polos opuestos se atraen, cerca del norte geográfico actúa como polo sur magnético."
+      },
+      {
+        q: "¿Quién observó que una corriente eléctrica desviaba una brújula?",
+        options: ["Oersted", "Curie", "Faraday", "Henry"],
+        correct: 0,
+        explanation: "Hans Oersted observó en 1820 que la corriente eléctrica podía producir campo magnético."
+      },
+      {
+        q: "¿En qué año Oersted relacionó corriente eléctrica y magnetismo?",
+        options: ["1820", "1831", "1895", "2020"],
+        correct: 0,
+        explanation: "El descubrimiento de Oersted fue en 1820."
+      },
+      {
+        q: "Faraday y Henry demostraron que...",
+        options: ["Un campo magnético puede inducir corriente eléctrica", "Los imanes no tienen polos", "El hierro no se magnetiza", "La brújula no sirve"],
+        correct: 0,
+        explanation: "Mostraron que a partir de un campo magnético variable se puede inducir corriente."
+      },
+      {
+        q: "¿Qué es un electroimán?",
+        options: ["Un imán que funciona gracias a la corriente eléctrica", "Un imán natural de piedra", "Un metal que no atrae nada", "Un monopolo"],
+        correct: 0,
+        explanation: "Un electroimán adquiere propiedades magnéticas cuando circula corriente por sus espiras."
+      },
+      {
+        q: "¿Cuál es una ventaja de un electroimán?",
+        options: ["No se puede apagar", "Se puede controlar o apagar cortando la corriente", "Tiene un solo polo", "No necesita electricidad"],
+        correct: 1,
+        explanation: "Su efecto puede terminar al cortar la corriente y su intensidad puede regularse."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selected = false;
+    let countdown;
+    let timeLeft = 10;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const finalScreen = document.getElementById("finalScreen");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const optionsBox = document.getElementById("optionsBox");
+    const timer = document.getElementById("timer");
+    const resultText = document.getElementById("resultText");
+    const answerText = document.getElementById("answerText");
+    const explanationText = document.getElementById("explanationText");
+    const scoreText = document.getElementById("scoreText");
+    const progress = document.getElementById("progress");
+
+    function startQuiz() {
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      selected = false;
+      timeLeft = 10;
+      resultText.innerHTML = "";
+      answerText.classList.add("hidden");
+      answerText.innerHTML = "";
+      explanationText.innerHTML = "";
+      timer.innerHTML = "⏳ Tiempo: " + timeLeft;
+      scoreText.innerHTML = "Puntaje: " + score + " / " + questions.length;
+
+      const q = questions[currentQuestion];
+      questionNumber.innerHTML = "Pregunta " + (currentQuestion + 1) + " de " + questions.length;
+      questionText.innerHTML = q.q;
+
+      const progressPercent = ((currentQuestion) / questions.length) * 100;
+      progress.style.width = progressPercent + "%";
+
+      optionsBox.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.innerHTML = String.fromCharCode(65 + index) + ") " + option;
+        btn.onclick = () => selectAnswer(index, btn);
+        optionsBox.appendChild(btn);
+      });
+
+      countdown = setInterval(() => {
+        timeLeft--;
+        timer.innerHTML = "⏳ Tiempo: " + timeLeft;
+
+        if (timeLeft <= 3 && timeLeft > 0) {
+          timer.innerHTML = "🚨 ¡Apurate! Tiempo: " + timeLeft;
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(countdown);
+          if (!selected) {
+            showAnswer(null);
+          }
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(index, button) {
+      if (selected) return;
+      selected = true;
+      clearInterval(countdown);
+      showAnswer(index);
+    }
+
+    function showAnswer(selectedIndex) {
+      const q = questions[currentQuestion];
+      const buttons = document.querySelectorAll(".option");
+
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+
+        if (index === q.correct) {
+          btn.classList.add("correct");
+        }
+
+        if (selectedIndex !== null && index === selectedIndex && selectedIndex !== q.correct) {
+          btn.classList.add("incorrect");
+        }
+      });
+
+      if (selectedIndex === q.correct) {
+        score++;
+        resultText.innerHTML = "✅ ¡Correcto! 🎉";
+      } else if (selectedIndex === null) {
+        resultText.innerHTML = "⏰ ¡Tiempo terminado!";
+      } else {
+        resultText.innerHTML = "❌ Incorrecto";
+      }
+
+      answerText.classList.remove("hidden");
+      answerText.innerHTML = "Respuesta correcta: <b>" + String.fromCharCode(65 + q.correct) + ") " + q.options[q.correct] + "</b>";
+      explanationText.innerHTML = "💡 " + q.explanation;
+      scoreText.innerHTML = "Puntaje: " + score + " / " + questions.length;
+      timer.innerHTML = "👀 Mirá la respuesta: 10 segundos";
+
+      let answerTime = 10;
+      const answerCountdown = setInterval(() => {
+        answerTime--;
+        timer.innerHTML = "👀 Mirá la respuesta: " + answerTime + " segundos";
+
+        if (answerTime <= 0) {
+          clearInterval(answerCountdown);
+          nextQuestion();
+        }
+      }, 1000);
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      quizScreen.classList.add("hidden");
+      finalScreen.classList.remove("hidden");
+      progress.style.width = "100%";
+
+      document.getElementById("finalScore").innerHTML = "Resultado final: " + score + " / " + questions.length;
+
+      let message = "";
+
+      if (score >= 36) {
+        message = "🌟 ¡Maestro del Magnetismo! Álvaro la rompió.";
+      } else if (score >= 30) {
+        message = "🚀 ¡Excelente! Muy buen dominio del tema.";
+      } else if (score >= 20) {
+        message = "👍 ¡Muy bien! Con un repasito queda impecable.";
+      } else {
+        message = "📚 A practicar un poco más. ¡Se puede!";
+      }
+
+      document.getElementById("finalMessage").innerHTML = message;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      finalScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+    }
+  </script>
+</body>
+</html>
